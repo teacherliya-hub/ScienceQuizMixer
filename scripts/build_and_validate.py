@@ -134,6 +134,18 @@ def main():
     unit_map = {u[0]: {"unit_id": u[0], "subject": u[1], "book": u[2], "unit_name": u[3], "cross_topic": u[4], "priority": u[5]} for u in all_units}
     errors: list[str] = []
 
+    with open(os.path.join(SCRIPT_DIR, "verified_111_115_refs.json"), encoding="utf-8") as f:
+        verified_refs = json.load(f)
+
+    def check_refs(label: str, refs_str: str):
+        tokens = [t.strip() for t in refs_str.split(",") if t.strip()]
+        if not tokens:
+            errors.append(f"[缺少實證會考題號] {label}")
+            return
+        for tok in tokens:
+            if tok not in verified_refs:
+                errors.append(f"[未核實會考題號 '{tok}'] {label}（僅允許 111–115 真實 250 題庫題號）")
+
     # Validate Core MC
     seen_qids = set()
     core_mc_objs = []
@@ -148,6 +160,7 @@ def main():
             errors.append(f"[選項不足或重複] {qid}: {opts}")
         if ans not in (1, 2, 3, 4):
             errors.append(f"[無效答案索引] {qid}: {ans}")
+        check_refs(qid, refs)
         check_text(f"{qid}.q", question, errors, max_total=MAX_Q_CHARS)
         for idx, o in enumerate(opts, 1):
             check_text(f"{qid}.opt{idx}", o, errors, max_total=MAX_OPT_CHARS)
@@ -176,6 +189,7 @@ def main():
         seen_tfids.add(tfid)
         if unit_id not in unit_map:
             errors.append(f"[未知 unit_id] {tfid}: {unit_id}")
+        check_refs(tfid, refs)
         check_text(f"{tfid}.stmt", stmt, errors, max_total=MAX_Q_CHARS)
         check_text(f"{tfid}.tip", tip, errors)
         tf_objs.append({
@@ -195,6 +209,7 @@ def main():
     for m in all_matrices:
         if m["unit"] not in unit_map:
             errors.append(f"[未知 unit_id] {m['id']}: {m['unit']}")
+        check_refs(m["id"], m["refs"])
 
     counts = simulate_combinatorial_yield(all_matrices, all_core_mc, all_tf, errors)
 
@@ -230,8 +245,8 @@ def main():
     os.makedirs(data_dir, exist_ok=True)
     bank_json = {
         "meta": {
-            "version": "1.0.0",
-            "title": "國中自然會考（103–115）高頻概念搶答題庫母表",
+            "version": "1.1.0",
+            "title": "國中自然會考（111–115 實證版）高頻概念搶答題庫母表",
             "combinatorial_total": total_combo,
             "counts": counts,
         },

@@ -139,7 +139,7 @@ export const App: React.FC = () => {
             <div>
               <h1 className="brand-title">自然會考概念搶答組題器</h1>
               <p className="brand-sub">
-                103–115 歷屆高頻概念排列組合 × Kahoot .xlsx × Wordwall 四大模板
+                111–115 會考實證概念排列組合 × Kahoot .xlsx × Wordwall 四大模板
               </p>
             </div>
           </div>
