@@ -2,4 +2,6 @@ node_modules/
 dist/
 .DS_Store
 *.log
+__pycache__/
+*.pyc
 sheets_export/batch_write.json
